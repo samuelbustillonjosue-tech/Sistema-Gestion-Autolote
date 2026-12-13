@@ -2,8 +2,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { VentaService } from '../services/venta';
 import { RouterLink } from '@angular/router';
+import { VentaService } from '../services/venta';
+
 @Component({
   selector: 'app-ventas',
   imports: [CommonModule, FormsModule, RouterLink],
@@ -20,7 +21,9 @@ export class Ventas implements OnInit {
   id_vehiculo: number | null = null;
   id_cliente: number | null = null;
 
+  // Control del formulario
   guardando = false;
+  idVentaEditar: number | null = null;
 
   constructor(private ventaService: VentaService) {}
 
@@ -28,13 +31,13 @@ export class Ventas implements OnInit {
     this.obtenerVentas();
   }
 
-  // GET - Consultar ventas
+  // GET - Consultar todas las ventas
   obtenerVentas() {
 
     this.ventaService.obtenerVentas().subscribe({
 
       next: (respuesta) => {
-        this.ventas = respuesta.data;
+        this.ventas = respuesta.data || [];
       },
 
       error: (error) => {
@@ -43,9 +46,10 @@ export class Ventas implements OnInit {
       }
 
     });
+
   }
 
-  // POST - Registrar una nueva venta
+  // POST - Registrar una venta
   registrarVenta() {
 
     if (!this.Fecha_Venta ||
@@ -53,6 +57,12 @@ export class Ventas implements OnInit {
         !this.id_cliente) {
 
       this.mensaje = 'Todos los campos son obligatorios';
+      return;
+    }
+
+    // Si estamos editando, ejecutar PUT
+    if (this.idVentaEditar !== null) {
+      this.actualizarVenta();
       return;
     }
 
@@ -72,24 +82,142 @@ export class Ventas implements OnInit {
         this.guardando = false;
         this.mensaje = respuesta.message;
 
-        // Limpiar el formulario
-        this.Fecha_Venta = '';
-        this.id_vehiculo = null;
-        this.id_cliente = null;
-
-        // Actualizar la tabla
+        this.limpiarFormulario();
         this.obtenerVentas();
+
       },
 
       error: (error) => {
 
         this.guardando = false;
-
         this.mensaje = error.error?.message ||
           'Error al registrar la venta';
 
       }
 
     });
+
   }
+
+  // Seleccionar una venta para editar
+  editarVenta(venta: any) {
+
+    this.idVentaEditar = Number(venta.id);
+
+    // Cargar la información en el formulario
+    this.Fecha_Venta = String(venta.Fecha_Venta).split('T')[0];
+    this.id_vehiculo = Number(venta.id_vehiculo);
+    this.id_cliente = Number(venta.id_cliente);
+
+    this.mensaje = 'Modifique los datos y guarde los cambios';
+
+  }
+
+  // PUT - Actualizar una venta
+  actualizarVenta() {
+
+    if (this.idVentaEditar === null) {
+      return;
+    }
+
+    if (!this.Fecha_Venta ||
+        !this.id_vehiculo ||
+        !this.id_cliente) {
+
+      this.mensaje = 'Todos los campos son obligatorios';
+      return;
+    }
+
+    const ventaActualizada = {
+      Fecha_Venta: this.Fecha_Venta,
+      id_vehiculo: this.id_vehiculo,
+      id_cliente: this.id_cliente
+    };
+
+    this.guardando = true;
+    this.mensaje = '';
+
+    this.ventaService.actualizarVenta(
+      this.idVentaEditar,
+      ventaActualizada
+    ).subscribe({
+
+      next: (respuesta) => {
+
+        this.guardando = false;
+        this.mensaje = respuesta.message;
+
+        this.limpiarFormulario();
+        this.obtenerVentas();
+
+      },
+
+      error: (error) => {
+
+        this.guardando = false;
+        this.mensaje = error.error?.message ||
+          'Error al actualizar la venta';
+
+      }
+
+    });
+
+  }
+
+  // DELETE - Eliminar una venta
+  eliminarVenta(id: number) {
+
+    const confirmar = confirm(
+      '¿Está seguro de eliminar esta venta?'
+    );
+
+    if (!confirmar) {
+      return;
+    }
+
+    this.guardando = true;
+    this.mensaje = '';
+
+    this.ventaService.eliminarVenta(id).subscribe({
+
+      next: (respuesta) => {
+
+        this.guardando = false;
+        this.mensaje = respuesta.message;
+
+        this.limpiarFormulario();
+        this.obtenerVentas();
+
+      },
+
+      error: (error) => {
+
+        this.guardando = false;
+        this.mensaje = error.error?.message ||
+          'Error al eliminar la venta';
+
+      }
+
+    });
+
+  }
+
+  // Limpiar el formulario
+  limpiarFormulario() {
+
+    this.Fecha_Venta = '';
+    this.id_vehiculo = null;
+    this.id_cliente = null;
+    this.idVentaEditar = null;
+
+  }
+
+  // Cancelar la edición
+  cancelarEdicion() {
+
+    this.limpiarFormulario();
+    this.mensaje = '';
+
+  }
+
 }

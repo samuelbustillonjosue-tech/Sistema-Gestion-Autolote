@@ -27,11 +27,28 @@ export class VentaService {
     });
   }
 
-  // POST - Registrar nueva venta
+  // POST - Registrar venta
   registrarVenta(venta: any) {
     return this.http.post<any>(this.apiUrl, venta, {
       headers: this.obtenerHeaders()
     });
+  }
+
+  // PUT - Actualizar venta
+  actualizarVenta(id: number, venta: any) {
+    return this.http.put<any>(
+      `${this.apiUrl}/${id}`,
+      venta,
+      { headers: this.obtenerHeaders() }
+    );
+  }
+
+  // DELETE - Eliminar venta
+  eliminarVenta(id: number) {
+    return this.http.delete<any>(
+      `${this.apiUrl}/${id}`,
+      { headers: this.obtenerHeaders() }
+    );
   }
 
 }
