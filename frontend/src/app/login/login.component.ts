@@ -1,5 +1,6 @@
 import{ Component } from "@angular/core";
 import { FormsModule} from "@angular/forms";
+import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -13,7 +14,10 @@ export class LoginComponent {
   contrasena = '';
   mensaje = '';
 
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   onSubmit() {
     console.log('SE EJECUTO INICIAR SESION');
@@ -28,6 +32,7 @@ export class LoginComponent {
       next: (respuesta) => {
         localStorage.setItem('token', respuesta.data.token);
         this.mensaje = respuesta.message;
+        this.router.navigate(['/menu']);
       },
       error: (error) => {
         this.mensaje = 'Error' + error.status + ': ' + (error.error?.message || error.message);

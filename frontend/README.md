@@ -12,6 +12,10 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Client management
+
+After signing in, the app opens `/menu`. The menu links to `/clientes`, where authenticated users can create, edit, list, and delete clients, review each client's consultation and test-drive history, and register new consultations or test-drive requests. Vehicle and sales options are placeholders. The backend must be running; consultation and test-drive forms use the vehicle ID from the database.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

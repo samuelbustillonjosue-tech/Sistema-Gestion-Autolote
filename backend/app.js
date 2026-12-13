@@ -5,6 +5,7 @@ const app = express();
 
 const pool = require('./config/bd');
 const AuthRoute = require('./routes/AuthRoute');
+const ClientesRoute = require('./routes/ClientesRoute');
 const verificarToken = require('./middleware/AuthMiddleware');
 
 app.use(express.json());
@@ -13,6 +14,7 @@ app.use(cors());
 app.options('/api/login', cors());
 
 app.use('/api/', AuthRoute);
+app.use('/api/', ClientesRoute);
 
 
 
