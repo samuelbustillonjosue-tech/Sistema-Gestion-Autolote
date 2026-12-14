@@ -11,7 +11,7 @@ export class MonedaService {
 
   constructor(private http: HttpClient) {}
 
-  // GET - Convertir el precio de un vehículo de MySQL
+  // GET - Convertir el precio de un vehiculo
   convertirPrecio(id: number, destino: string) {
 
     return this.http.get<any>(

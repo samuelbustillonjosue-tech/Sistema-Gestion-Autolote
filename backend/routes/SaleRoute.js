@@ -181,13 +181,17 @@ router.post('/', verificarToken, (req, res) => {
 
 
 
+
+ // PUT - Actualizar una venta
 router.put('/:id', verificarToken, (req, res) => {
 
-    const venta = req.body;
-    venta.id = req.params.id;
+    const venta = req.body || {};
+    venta.id = Number(req.params.id);
 
+    // Validar campos obligatorios
     if (!venta.Fecha_Venta || !venta.id_vehiculo ||
         !venta.id_cliente || !venta.id) {
+
         return res.status(400).json({
             status: 400,
             message: 'Todos los campos son obligatorios',
@@ -195,33 +199,101 @@ router.put('/:id', verificarToken, (req, res) => {
         });
     }
 
-    // Consultar el precio del vehículo
-    const sqlVehiculo = 'SELECT Precio FROM vehiculos WHERE id = ?';
+    // Validar que los ID sean enteros positivos
+    if (!Number.isInteger(venta.id) || venta.id <= 0 ||
+        !Number.isInteger(venta.id_vehiculo) || venta.id_vehiculo <= 0 ||
+        !Number.isInteger(venta.id_cliente) || venta.id_cliente <= 0) {
 
-    pool.query(sqlVehiculo, [venta.id_vehiculo], (err, results) => {
+        return res.status(400).json({
+            status: 400,
+            message: 'Los ID deben ser numeros enteros positivos',
+            data: null
+        });
+    }
+
+    // Validar fecha
+    if (typeof venta.Fecha_Venta !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(venta.Fecha_Venta)) {
+
+        return res.status(400).json({
+            status: 400,
+            message: 'La fecha debe tener formato AAAA-MM-DD',
+            data: null
+        });
+    }
+
+    const fecha = new Date(venta.Fecha_Venta);
+
+    if (isNaN(fecha.getTime()) ||
+        fecha.toISOString().slice(0, 10) !== venta.Fecha_Venta) {
+
+        return res.status(400).json({
+            status: 400,
+            message: 'La fecha ingresada no es valida',
+            data: null
+        });
+    }
+
+    // Comprobar si la venta existe
+    const sqlVenta = 'SELECT id FROM ventas WHERE id = ?';
+
+    pool.query(sqlVenta, [venta.id], (err, ventas) => {
 
         if (err) {
             return res.status(500).json({
                 status: 500,
-                message: 'Error al consultar el vehiculo',
+                message: 'Error al consultar la venta',
                 data: null
             });
-        } else if (results.length === 0) {
+        }
+
+        if (ventas.length === 0) {
             return res.status(404).json({
                 status: 404,
-                message: 'Vehiculo no encontrado',
+                message: 'Venta no encontrada',
                 data: null
             });
-        } else {
+        }
 
-            const precio = Number(results[0].Precio);
+        // Consultar el precio del vehículo
+        const sqlVehiculo = 'SELECT Precio FROM vehiculos WHERE id = ?';
+
+        pool.query(sqlVehiculo, [venta.id_vehiculo], (err, vehiculos) => {
+
+            if (err) {
+                return res.status(500).json({
+                    status: 500,
+                    message: 'Error al consultar el vehiculo',
+                    data: null
+                });
+            }
+
+            if (vehiculos.length === 0) {
+                return res.status(404).json({
+                    status: 404,
+                    message: 'Vehiculo no encontrado',
+                    data: null
+                });
+            }
+
+            // Obtener el precio y la tasa
+            const precio = Number(vehiculos[0].Precio);
             const tasa = Number(process.env.TASA_IMPUESTO);
 
-            if (isNaN(precio) || isNaN(tasa) ||
-                precio < 0 || tasa < 0 || tasa > 1) {
+            // Validar precio
+            if (!Number.isFinite(precio) || precio < 0) {
                 return res.status(400).json({
                     status: 400,
-                    message: 'Precio o tasa de impuesto invalida',
+                    message: 'Precio del vehiculo invalido',
+                    data: null
+                });
+            }
+
+            // Validar tasa de impuesto
+            if (!Number.isFinite(tasa) || tasa < 0 || tasa > 1) {
+                return res.status(500).json({
+                    status: 500,
+                    message: 'Tasa de impuesto no configurada',
                     data: null
                 });
             }
@@ -230,6 +302,19 @@ router.put('/:id', verificarToken, (req, res) => {
             const Impuestos = Number((precio * tasa).toFixed(2));
             const Precio_Total = Number((precio + Impuestos).toFixed(2));
 
+            // Validar resultados y limite de MySQL
+            if (!Number.isFinite(Impuestos) ||
+                !Number.isFinite(Precio_Total) ||
+                Precio_Total > 99999999.99) {
+
+                return res.status(400).json({
+                    status: 400,
+                    message: 'Precio total fuera del rango permitido',
+                    data: null
+                });
+            }
+
+            // Actualizar la venta
             const sql = `UPDATE ventas SET
                 Fecha_Venta = ?,
                 id_vehiculo = ?,
@@ -248,31 +333,71 @@ router.put('/:id', verificarToken, (req, res) => {
             ], (err, results) => {
 
                 if (err) {
+
+                    // Error de clave foranea
+                    if (err.code === 'ER_NO_REFERENCED_ROW_2') {
+                        return res.status(400).json({
+                            status: 400,
+                            message: 'El cliente o vehiculo no existe',
+                            data: null
+                        });
+                    }
+
                     return res.status(500).json({
                         status: 500,
                         message: 'Error al actualizar la venta',
                         data: null
                     });
-                } else if (results.affectedRows === 0) {
-                    return res.status(404).json({
-                        status: 404,
-                        message: 'Venta no encontrada',
-                        data: null
-                    });
-                } else {
-                    return res.status(200).json({
-                        status: 200,
-                        message: 'Venta actualizada con exito',
-                        data: {
-                            id: venta.id,
-                            Impuestos: Impuestos,
-                            Precio_Total: Precio_Total
-                        }
-                    });
                 }
 
+                // Comprobar si se actualizo el registro
+                if (results.affectedRows === 0) {
+
+                    pool.query(sqlVenta, [venta.id], (err, registros) => {
+
+                        if (err) {
+                            return res.status(500).json({
+                                status: 500,
+                                message: 'Error al verificar la venta',
+                                data: null
+                            });
+                        }
+
+                        if (registros.length === 0) {
+                            return res.status(404).json({
+                                status: 404,
+                                message: 'Venta no encontrada',
+                                data: null
+                            });
+                        }
+
+                        return res.status(200).json({
+                            status: 200,
+                            message: 'La venta ya tiene estos datos',
+                            data: {
+                                id: venta.id,
+                                Impuestos: Impuestos,
+                                Precio_Total: Precio_Total
+                            }
+                        });
+                    });
+
+                    return;
+                }
+
+                return res.status(200).json({
+                    status: 200,
+                    message: 'Venta actualizada con exito',
+                    data: {
+                        id: venta.id,
+                        Impuestos: Impuestos,
+                        Precio_Total: Precio_Total
+                    }
+                });
+
             });
-        }
+
+        });
 
     });
 

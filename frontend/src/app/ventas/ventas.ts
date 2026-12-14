@@ -1,4 +1,5 @@
 
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -40,23 +41,33 @@ export class Ventas implements OnInit {
         this.ventas = respuesta.data || [];
       },
 
-      error: (error) => {
-        console.log(error);
+      error: () => {
+        this.ventas = [];
         this.mensaje = 'Error al consultar las ventas';
       }
 
     });
-
   }
 
   // POST - Registrar una venta
   registrarVenta() {
 
+    // Validar campos obligatorios
     if (!this.Fecha_Venta ||
-        !this.id_vehiculo ||
-        !this.id_cliente) {
+        this.id_vehiculo == null ||
+        this.id_cliente == null) {
 
       this.mensaje = 'Todos los campos son obligatorios';
+      return;
+    }
+
+    // Validar que los ID sean enteros positivos
+    if (!Number.isInteger(this.id_vehiculo) ||
+        this.id_vehiculo <= 0 ||
+        !Number.isInteger(this.id_cliente) ||
+        this.id_cliente <= 0) {
+
+      this.mensaje = 'Los ID deben ser numeros enteros positivos';
       return;
     }
 
@@ -84,7 +95,6 @@ export class Ventas implements OnInit {
 
         this.limpiarFormulario();
         this.obtenerVentas();
-
       },
 
       error: (error) => {
@@ -92,11 +102,9 @@ export class Ventas implements OnInit {
         this.guardando = false;
         this.mensaje = error.error?.message ||
           'Error al registrar la venta';
-
       }
 
     });
-
   }
 
   // Seleccionar una venta para editar
@@ -104,13 +112,12 @@ export class Ventas implements OnInit {
 
     this.idVentaEditar = Number(venta.id);
 
-    // Cargar la información en el formulario
+    // Cargar datos en el formulario
     this.Fecha_Venta = String(venta.Fecha_Venta).split('T')[0];
     this.id_vehiculo = Number(venta.id_vehiculo);
     this.id_cliente = Number(venta.id_cliente);
 
     this.mensaje = 'Modifique los datos y guarde los cambios';
-
   }
 
   // PUT - Actualizar una venta
@@ -120,11 +127,22 @@ export class Ventas implements OnInit {
       return;
     }
 
+    // Validar campos obligatorios
     if (!this.Fecha_Venta ||
-        !this.id_vehiculo ||
-        !this.id_cliente) {
+        this.id_vehiculo == null ||
+        this.id_cliente == null) {
 
       this.mensaje = 'Todos los campos son obligatorios';
+      return;
+    }
+
+    // Validar que los ID sean enteros positivos
+    if (!Number.isInteger(this.id_vehiculo) ||
+        this.id_vehiculo <= 0 ||
+        !Number.isInteger(this.id_cliente) ||
+        this.id_cliente <= 0) {
+
+      this.mensaje = 'Los ID deben ser numeros enteros positivos';
       return;
     }
 
@@ -149,7 +167,6 @@ export class Ventas implements OnInit {
 
         this.limpiarFormulario();
         this.obtenerVentas();
-
       },
 
       error: (error) => {
@@ -157,11 +174,9 @@ export class Ventas implements OnInit {
         this.guardando = false;
         this.mensaje = error.error?.message ||
           'Error al actualizar la venta';
-
       }
 
     });
-
   }
 
   // DELETE - Eliminar una venta
@@ -187,7 +202,6 @@ export class Ventas implements OnInit {
 
         this.limpiarFormulario();
         this.obtenerVentas();
-
       },
 
       error: (error) => {
@@ -195,11 +209,9 @@ export class Ventas implements OnInit {
         this.guardando = false;
         this.mensaje = error.error?.message ||
           'Error al eliminar la venta';
-
       }
 
     });
-
   }
 
   // Limpiar el formulario
@@ -209,7 +221,6 @@ export class Ventas implements OnInit {
     this.id_vehiculo = null;
     this.id_cliente = null;
     this.idVentaEditar = null;
-
   }
 
   // Cancelar la edición
@@ -217,7 +228,6 @@ export class Ventas implements OnInit {
 
     this.limpiarFormulario();
     this.mensaje = '';
-
   }
 
 }

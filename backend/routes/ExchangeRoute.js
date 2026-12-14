@@ -12,6 +12,7 @@ function monedaValida(moneda) {
     return ['HNL', 'USD', 'EUR'].includes(moneda);
 }
 
+
 // GET - Consultar tasas de cambio
 router.get('/tasas/:moneda', async (req, res) => {
 
@@ -20,7 +21,7 @@ router.get('/tasas/:moneda', async (req, res) => {
     if (!monedaValida(moneda)) {
         return res.status(400).json({
             status: 400,
-            message: 'Moneda no válida',
+            message: 'Moneda no valida',
             data: null
         });
     }
@@ -44,7 +45,7 @@ router.get('/tasas/:moneda', async (req, res) => {
 
         return res.status(200).json({
             status: 200,
-            message: 'Tasas de cambio consultadas correctamente',
+            message: 'Tasas consultadas correctamente',
             data: {
                 monedaBase: moneda,
                 tasas: datos.rates
@@ -60,7 +61,6 @@ router.get('/tasas/:moneda', async (req, res) => {
             message: 'Error al consultar la API externa',
             data: null
         });
-
     }
 
 });
@@ -70,13 +70,13 @@ router.get('/tasas/:moneda', async (req, res) => {
 router.get('/convertir', async (req, res) => {
 
     const precio = Number(req.query.precio);
-
     const origen = String(req.query.origen || '').toUpperCase();
-
     const destino = String(req.query.destino || '').toUpperCase();
 
+    // Validar los parametros recibidos
     if (
-        req.query.precio === undefined ||
+        req.query.precio == null ||
+        req.query.precio === '' ||
         !Number.isFinite(precio) ||
         precio < 0 ||
         !monedaValida(origen) ||
@@ -84,7 +84,7 @@ router.get('/convertir', async (req, res) => {
     ) {
         return res.status(400).json({
             status: 400,
-            message: 'Parámetros de conversión inválidos',
+            message: 'Parametros de conversion invalidos',
             data: null
         });
     }
@@ -100,7 +100,9 @@ router.get('/convertir', async (req, res) => {
 
         if (
             datos.result !== 'success' ||
-            !Number.isFinite(datos.rates?.[destino])
+            !datos.rates ||
+            !Number.isFinite(datos.rates[destino]) ||
+            datos.rates[destino] <= 0
         ) {
             return res.status(502).json({
                 status: 502,
@@ -115,9 +117,17 @@ router.get('/convertir', async (req, res) => {
             (precio * tasaCambio).toFixed(2)
         );
 
+        if (!Number.isFinite(precioConvertido)) {
+            return res.status(400).json({
+                status: 400,
+                message: 'Resultado de conversion invalido',
+                data: null
+            });
+        }
+
         return res.status(200).json({
             status: 200,
-            message: 'Conversión realizada correctamente',
+            message: 'Conversion realizada correctamente',
             data: {
                 precioOriginal: precio,
                 origen: origen,
@@ -136,21 +146,18 @@ router.get('/convertir', async (req, res) => {
             message: 'Error al consultar la API externa',
             data: null
         });
-
     }
 
 });
 
 
-// GET - Convertir el precio de un vehículo registrado en MySQL
+// GET - Convertir el precio de un vehiculo almacenado en MySQL
 router.get('/vehiculo/:id/convertir', (req, res) => {
 
     const id = Number(req.params.id);
+    const destino = String(req.query.destino || '').toUpperCase();
 
-    const destino = String(
-        req.query.destino || ''
-    ).toUpperCase();
-
+    // Validar el ID del vehiculo y la moneda
     if (
         !Number.isInteger(id) ||
         id <= 0 ||
@@ -158,11 +165,12 @@ router.get('/vehiculo/:id/convertir', (req, res) => {
     ) {
         return res.status(400).json({
             status: 400,
-            message: 'Parámetros inválidos',
+            message: 'Parametros invalidos',
             data: null
         });
     }
 
+    // Buscar el vehiculo en MySQL
     const sql = `
         SELECT id, Marca, Modelo, Precio
         FROM vehiculos
@@ -174,7 +182,7 @@ router.get('/vehiculo/:id/convertir', (req, res) => {
         if (error) {
             return res.status(500).json({
                 status: 500,
-                message: 'Error al consultar el vehículo',
+                message: 'Error al consultar el vehiculo',
                 data: null
             });
         }
@@ -182,15 +190,29 @@ router.get('/vehiculo/:id/convertir', (req, res) => {
         if (resultados.length === 0) {
             return res.status(404).json({
                 status: 404,
-                message: 'Vehículo no encontrado',
+                message: 'Vehiculo no encontrado',
                 data: null
             });
         }
 
         const vehiculo = resultados[0];
-
         const precioOriginal = Number(vehiculo.Precio);
 
+        // Validar el precio del vehiculo
+        if (
+            vehiculo.Precio == null ||
+            vehiculo.Precio === '' ||
+            !Number.isFinite(precioOriginal) ||
+            precioOriginal < 0
+        ) {
+            return res.status(400).json({
+                status: 400,
+                message: 'El precio del vehiculo no es valido',
+                data: null
+            });
+        }
+
+        // El precio almacenado se considera en HNL
         try {
 
             const respuesta = await axios.get(
@@ -202,7 +224,9 @@ router.get('/vehiculo/:id/convertir', (req, res) => {
 
             if (
                 datos.result !== 'success' ||
-                !Number.isFinite(datos.rates?.[destino])
+                !datos.rates ||
+                !Number.isFinite(datos.rates[destino]) ||
+                datos.rates[destino] <= 0
             ) {
                 return res.status(502).json({
                     status: 502,
@@ -213,9 +237,18 @@ router.get('/vehiculo/:id/convertir', (req, res) => {
 
             const tasaCambio = datos.rates[destino];
 
+            // Calcular precio convertido
             const precioConvertido = Number(
                 (precioOriginal * tasaCambio).toFixed(2)
             );
+
+            if (!Number.isFinite(precioConvertido)) {
+                return res.status(400).json({
+                    status: 400,
+                    message: 'El precio convertido no es valido',
+                    data: null
+                });
+            }
 
             return res.status(200).json({
                 status: 200,
@@ -235,7 +268,7 @@ router.get('/vehiculo/:id/convertir', (req, res) => {
         } catch (error) {
 
             console.error(
-                'Error al convertir precio del vehículo:',
+                'Error al convertir precio del vehiculo:',
                 error.message
             );
 
@@ -244,7 +277,6 @@ router.get('/vehiculo/:id/convertir', (req, res) => {
                 message: 'Error al consultar la API externa',
                 data: null
             });
-
         }
 
     });
