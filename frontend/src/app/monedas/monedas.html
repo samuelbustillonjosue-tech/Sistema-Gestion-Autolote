@@ -1,0 +1,79 @@
+
+<div class="contenedor">
+
+  <h1>Conversión de Monedas</h1>
+  <p>Sistema de Gestión de Autolote</p>
+  <a routerLink="/ventas" class="enlace-ventas">
+  ← Volver a Gestión de Ventas
+</a>
+
+  <div class="formulario-monedas">
+
+    <h2>Consultar Precio de Vehículo</h2>
+
+    <form (ngSubmit)="convertirPrecio()">
+
+      <div class="campo">
+        <label>ID del vehículo</label>
+        <input
+          type="number"
+          name="id_vehiculo"
+          [(ngModel)]="id_vehiculo"
+          placeholder="Ingrese el ID del vehículo"
+          min="1"
+          required>
+      </div>
+
+      <div class="campo">
+        <label>Moneda de destino</label>
+        <select
+          name="destino"
+          [(ngModel)]="destino">
+
+          <option value="HNL">Lempiras (HNL)</option>
+          <option value="USD">Dólares (USD)</option>
+          <option value="EUR">Euros (EUR)</option>
+
+        </select>
+      </div>
+
+      <button type="submit" [disabled]="cargando">
+        {{ cargando ? 'Convirtiendo...' : 'Convertir Precio' }}
+      </button>
+
+    </form>
+  </div>
+
+  <!-- MENSAJES -->
+  <p *ngIf="mensaje">{{ mensaje }}</p>
+
+  <!-- RESULTADO DE LA CONVERSIÓN -->
+  <div class="resultado" *ngIf="resultado">
+
+    <h2>Resultado de la Conversión</h2>
+
+    <p><strong>Vehículo:</strong>
+      {{ resultado.Marca }} {{ resultado.Modelo }}
+    </p>
+
+    <p><strong>Precio original:</strong>
+      L {{ resultado.precioOriginal | number:'1.2-2' }}
+    </p>
+
+    <p><strong>Moneda de destino:</strong>
+      {{ resultado.destino }}
+    </p>
+
+    <p><strong>Tasa de cambio:</strong>
+      {{ resultado.tasaCambio }}
+    </p>
+
+    <h3>
+      Precio convertido:
+      {{ resultado.destino }}
+      {{ resultado.precioConvertido | number:'1.2-2' }}
+    </h3>
+
+  </div>
+
+</div>

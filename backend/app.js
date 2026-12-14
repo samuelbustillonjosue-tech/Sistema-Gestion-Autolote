@@ -7,13 +7,16 @@ const pool = require('./config/bd');
 const AuthRoute = require('./routes/AuthRoute');
 const ClientesRoute = require('./routes/ClientesRoute');
 const verificarToken = require('./middleware/AuthMiddleware');
+const SaleRoute = require('./routes/SaleRoute');
+const ExchangeRoute = require('./routes/ExchangeRoute');
 
 app.use(express.json());
 app.use(cors());
-
 app.options('/api/login', cors());
-
 app.use('/api/', AuthRoute);
+app.use('/api/ventas', SaleRoute);
+app.use('/api/monedas', ExchangeRoute);
+
 app.use('/api/', ClientesRoute);
 
 
