@@ -1,0 +1,98 @@
+<div class="vehiculos-container">
+    <div class="encabezado">
+        <h1>Gestión de vehículos</h1>
+        <button class="btn-primario" (click)="nuevo()">+ Nuevo vehículo</button>
+    </div>
+
+    @if (mensaje) {
+        <p class="mensaje" [class.error]="esError">{{ mensaje }}</p>
+    }
+
+    <!-- Formulario: registrar / modificar -->
+    @if (mostrarFormulario) {
+        <form class="formulario" (ngSubmit)="guardar()" #form="ngForm">
+            <h2>{{ editandoId ? 'Modificar vehículo' : 'Registrar vehículo' }}</h2>
+
+            <div class="grid">
+                <div>
+                    <label>Marca</label>
+                    <input type="text" name="Marca" [(ngModel)]="vehiculo.Marca" maxlength="50" required>
+                </div>
+                <div>
+                    <label>Modelo</label>
+                    <input type="text" name="Modelo" [(ngModel)]="vehiculo.Modelo" maxlength="50" required>
+                </div>
+                <div>
+                    <label>Año</label>
+                    <input type="number" name="Anio" [(ngModel)]="vehiculo.Anio" min="1900" required>
+                </div>
+                <div>
+                    <label>Precio (L)</label>
+                    <input type="number" name="Precio" [(ngModel)]="vehiculo.Precio" min="1" step="0.01" required>
+                </div>
+                <div>
+                    <label>Disponibilidad</label>
+                    <select name="Disponibilidad" [(ngModel)]="vehiculo.Disponibilidad" required>
+                        @for (d of disponibilidades; track d) {
+                            <option [value]="d">{{ d }}</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label>URL de la imagen</label>
+                    <input type="url" name="imagen_URL" [(ngModel)]="vehiculo.imagen_URL" maxlength="255" placeholder="https://...">
+                </div>
+            </div>
+
+            @if (vehiculo.imagen_URL) {
+                <img class="preview" [src]="vehiculo.imagen_URL" alt="Vista previa">
+            }
+
+            <div class="acciones">
+                <button type="button" class="btn-secundario" (click)="cancelar()">Cancelar</button>
+                <button type="submit" class="btn-primario" [disabled]="form.invalid">Guardar</button>
+            </div>
+        </form>
+    }
+
+    <!-- Filtros -->
+    <form class="filtros" (ngSubmit)="cargarVehiculos()">
+        <input type="text" name="fMarca" placeholder="Marca" [(ngModel)]="filtros.marca">
+        <input type="text" name="fModelo" placeholder="Modelo" [(ngModel)]="filtros.modelo">
+        <input type="number" name="fPrecioMin" placeholder="Precio mín." [(ngModel)]="filtros.precioMin">
+        <input type="number" name="fPrecioMax" placeholder="Precio máx." [(ngModel)]="filtros.precioMax">
+        <select name="fDisponibilidad" [(ngModel)]="filtros.disponibilidad">
+            <option value="">Todas</option>
+            @for (d of disponibilidades; track d) {
+                <option [value]="d">{{ d }}</option>
+            }
+        </select>
+        <button type="submit" class="btn-primario">Filtrar</button>
+        <button type="button" class="btn-secundario" (click)="limpiarFiltros()">Limpiar</button>
+    </form>
+
+    <!-- Listado -->
+    <div class="tarjetas">
+        @for (v of vehiculos; track v.id) {
+            <div class="tarjeta">
+                @if (v.imagen_URL) {
+                    <img [src]="v.imagen_URL" [alt]="v.Marca + ' ' + v.Modelo" (error)="imagenError(v)">
+                } @else {
+                    <div class="sin-imagen">Sin imagen</div>
+                }
+                <div class="info">
+                    <h3>{{ v.Marca }} {{ v.Modelo }}</h3>
+                    <p>Año {{ v.Anio }}</p>
+                    <p class="precio">{{ v.Precio | currency:'HNL':'L ' }}</p>
+                    <span class="estado" [class]="'estado ' + v.Disponibilidad.toLowerCase()">{{ v.Disponibilidad }}</span>
+                    <div class="acciones">
+                        <button class="btn-secundario" (click)="editar(v)">Editar</button>
+                        <button class="btn-peligro" (click)="eliminar(v)">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        } @empty {
+            <p class="vacio">No hay vehículos registrados.</p>
+        }
+    </div>
+</div>

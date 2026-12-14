@@ -1,4 +1,3 @@
-
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 
@@ -8,6 +7,7 @@ import { ClientesComponent } from './clientes/clientes.component';
 import { MenuComponent } from './menu/menu.component';
 import { Ventas } from './ventas/ventas';
 import { Monedas } from './monedas/monedas';
+import { VehiculosComponent } from './vehiculos/vehiculos.component';
 
 const requiereSesion: CanActivateFn = () => {
 
@@ -28,6 +28,8 @@ export const routes: Routes = [
   { path: 'menu', component: MenuComponent, canActivate: [requiereSesion] },
 
   { path: 'clientes', component: ClientesComponent, canActivate: [requiereSesion] },
+
+  { path: 'vehiculos', component: VehiculosComponent, canActivate: [requiereSesion] },
 
   { path: 'ventas', component: Ventas, canActivate: [requiereSesion] },
 
