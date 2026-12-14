@@ -1,0 +1,181 @@
+<main class="page">
+  <header class="page-header">
+    <h1>Gestion de clientes</h1>
+    <div class="actions">
+      <button type="button" class="secondary" (click)="volverAlMenu()">Menu principal</button>
+      <button type="button" class="secondary" (click)="cerrarSesion()">Cerrar sesion</button>
+    </div>
+  </header>
+
+  @if (mensaje) {
+    <p class="notice success" role="status">{{ mensaje }}</p>
+  }
+  @if (error) {
+    <p class="notice error" role="alert">{{ error }}</p>
+  }
+
+  <section class="panel">
+    <h2>{{ editingId === null ? 'Registrar cliente' : 'Editar cliente' }}</h2>
+    <form (ngSubmit)="guardarCliente()">
+      <div class="form-grid">
+        <label>Nombre
+          <input name="Nombre" [(ngModel)]="clienteForm.Nombre" required maxlength="50">
+        </label>
+        <label>Apellido
+          <input name="Apellido" [(ngModel)]="clienteForm.Apellido" required maxlength="50">
+        </label>
+        <label>Correo electronico
+          <input type="email" name="Correo" [(ngModel)]="clienteForm.Correo" required maxlength="100">
+        </label>
+        <label>Telefono
+          <input name="Telefono" [(ngModel)]="clienteForm.Telefono" maxlength="20">
+        </label>
+        <label class="wide">Direccion
+          <input name="Direccion" [(ngModel)]="clienteForm.Direccion" maxlength="150">
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit">{{ editingId === null ? 'Guardar cliente' : 'Guardar cambios' }}</button>
+        @if (editingId !== null) {
+          <button type="button" class="secondary" (click)="cancelarEdicion()">Cancelar</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Clientes registrados</h2>
+    @if (cargando) {
+      <p>Cargando clientes...</p>
+    } @else if (clientes.length === 0) {
+      <p>No hay clientes registrados.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Telefono</th>
+              <th>Direccion</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cliente of clientes; track cliente.id) {
+              <tr>
+                <td>{{ cliente.Nombre }} {{ cliente.Apellido }}</td>
+                <td>{{ cliente.Correo }}</td>
+                <td>{{ cliente.Telefono || '—' }}</td>
+                <td>{{ cliente.Direccion || '—' }}</td>
+                <td class="row-actions">
+                  <button type="button" class="secondary" (click)="editarCliente(cliente)">Editar</button>
+                  <button type="button" class="secondary" (click)="verHistorial(cliente)">Historial</button>
+                  <button type="button" class="danger" (click)="eliminarCliente(cliente)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (clienteHistorialId !== null) {
+    <section class="panel">
+      <h2>Historial del cliente #{{ clienteHistorialId }}</h2>
+      @if (historial === null) {
+        <p>Cargando historial...</p>
+      } @else {
+        <h3>Consultas</h3>
+        @if (historial.consultas.length === 0) {
+          <p>Este cliente no tiene consultas registradas.</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Vehiculo</th><th>Mensaje</th></tr></thead>
+              <tbody>
+                @for (consulta of historial.consultas; track consulta.id) {
+                  <tr>
+                    <td>{{ consulta.fecha_Consulta }}</td>
+                    <td>{{ consulta.Anio }} {{ consulta.Marca }} {{ consulta.Modelo }}</td>
+                    <td>{{ consulta.Mensaje }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <h3>Pruebas de manejo</h3>
+        @if (historial.pruebasManejo.length === 0) {
+          <p>Este cliente no tiene pruebas de manejo registradas.</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Solicitud</th><th>Fecha de prueba</th><th>Vehiculo</th><th>Estado</th></tr></thead>
+              <tbody>
+                @for (prueba of historial.pruebasManejo; track prueba.id) {
+                  <tr>
+                    <td>{{ prueba.fecha_solicitud }}</td>
+                    <td>{{ prueba.fecha_prueba }}</td>
+                    <td>{{ prueba.Anio }} {{ prueba.Marca }} {{ prueba.Modelo }}</td>
+                    <td>{{ prueba.estado }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  <div class="form-grid lower-panels">
+    <section class="panel">
+      <h2>Registrar consulta</h2>
+      <form (ngSubmit)="registrarConsulta()">
+        <label>Cliente
+          <select name="idClienteConsulta" [(ngModel)]="idClienteConsulta" required>
+            <option [ngValue]="null" disabled>Selecciona un cliente</option>
+            @for (cliente of clientes; track cliente.id) {
+              <option [ngValue]="cliente.id">{{ cliente.Nombre }} {{ cliente.Apellido }} (#{{ cliente.id }})</option>
+            }
+          </select>
+        </label>
+        <label>ID del vehiculo
+          <input type="number" name="idVehiculoConsulta" [(ngModel)]="idVehiculoConsulta" min="1" required>
+        </label>
+        <label>Mensaje
+          <textarea name="mensajeConsulta" [(ngModel)]="mensajeConsulta" maxlength="500" required></textarea>
+        </label>
+        <label>Fecha (opcional)
+          <input type="date" name="fechaConsulta" [(ngModel)]="fechaConsulta">
+        </label>
+        <button type="submit">Registrar consulta</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Solicitar prueba de manejo</h2>
+      <form (ngSubmit)="registrarPrueba()">
+        <label>Cliente
+          <select name="idClientePrueba" [(ngModel)]="idClientePrueba" required>
+            <option [ngValue]="null" disabled>Selecciona un cliente</option>
+            @for (cliente of clientes; track cliente.id) {
+              <option [ngValue]="cliente.id">{{ cliente.Nombre }} {{ cliente.Apellido }} (#{{ cliente.id }})</option>
+            }
+          </select>
+        </label>
+        <label>ID del vehiculo
+          <input type="number" name="idVehiculoPrueba" [(ngModel)]="idVehiculoPrueba" min="1" required>
+        </label>
+        <label>Fecha de prueba
+          <input type="date" name="fechaPrueba" [(ngModel)]="fechaPrueba" required>
+        </label>
+        <button type="submit">Solicitar prueba</button>
+      </form>
+    </section>
+  </div>
+  <p class="hint">Para consultas y pruebas, ingresa el ID del vehiculo registrado en el sistema.</p>
+</main>
