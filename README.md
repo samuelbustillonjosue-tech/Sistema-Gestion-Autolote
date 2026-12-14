@@ -25,6 +25,4 @@ Se utiliza la API externa ExchangeRate API, mediante el servicio open.er-api.com
 
 ## 6. Informe grupal
 
-Consultar el informe grupal completo en el archivo PDF incluido en este repositorio.
-
-(https://github.com/samuelbustillonjosue-tech/Sistema-Gestion-Autolote/blob/develop/Informe_Grupal_Autolote%20(2). pdf) que contiene el informe inicial y sus evidencias
+[Ver informe grupal completo en PDF](./Informe_Grupal_Autolote%20(2).pdf)
