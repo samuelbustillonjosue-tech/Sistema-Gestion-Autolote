@@ -1,0 +1,127 @@
+<div class="contenedor">
+  <h1>Gestión de Ventas</h1>
+  <p>Sistema de Gestión de Autolote</p>
+
+  <a routerLink="/monedas" class="enlace-monedas"> Consultar Precio de Vehículo → </a>
+
+  <!-- FORMULARIO DE VENTAS -->
+  <div class="formulario-ventas">
+    <h2>
+      {{ idVentaEditar !== null ? 'Editar Venta' : 'Registrar Nueva Venta' }}
+    </h2>
+
+    <form (ngSubmit)="registrarVenta()">
+      <div class="campo">
+        <label>Fecha de venta</label>
+        <input type="date" name="Fecha_Venta" [(ngModel)]="Fecha_Venta" required />
+      </div>
+
+      <div class="campo">
+        <label>ID del vehículo</label>
+        <input
+          type="number"
+          name="id_vehiculo"
+          [(ngModel)]="id_vehiculo"
+          placeholder="Ingrese el ID del vehículo"
+          min="1"
+          required
+        />
+      </div>
+
+      <div class="campo">
+        <label>ID del cliente</label>
+        <input
+          type="number"
+          name="id_cliente"
+          [(ngModel)]="id_cliente"
+          placeholder="Ingrese el ID del cliente"
+          min="1"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-guardar" [disabled]="guardando">
+        {{
+          guardando
+            ? 'Guardando...'
+            : idVentaEditar !== null
+              ? 'Guardar Cambios'
+              : 'Registrar Venta'
+        }}
+      </button>
+
+      <button
+        *ngIf="idVentaEditar !== null"
+        type="button"
+        class="btn-cancelar"
+        (click)="cancelarEdicion()"
+      >
+        Cancelar
+      </button>
+    </form>
+  </div>
+
+  <!-- MENSAJES -->
+  <p>{{ mensaje }}</p>
+
+  <!-- LISTADO DE VENTAS -->
+  <h2>Listado de Ventas</h2>
+
+  <button type="button" (click)="obtenerVentas()">Actualizar ventas</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Fecha</th>
+        <th>Vehículo</th>
+        <th>Cliente</th>
+        <th>Vendedor</th>
+        <th>Impuestos</th>
+        <th>Precio total</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let venta of ventas">
+        <td>{{ venta.id }}</td>
+
+        <td>{{ venta.Fecha_Venta | date: 'dd/MM/yyyy' }}</td>
+
+        <td>{{ venta.Vehiculo }} ({{ venta.AnioVehiculo }})</td>
+
+        <td>{{ venta.Cliente }}</td>
+
+        <td>{{ venta.Vendedor }}</td>
+
+        <td>L {{ venta.Impuestos | number: '1.2-2' }}</td>
+
+        <td>L {{ venta.Precio_Total | number: '1.2-2' }}</td>
+        <td>
+          <div class="acciones-venta">
+            <button
+              type="button"
+              class="btn-editar"
+              [disabled]="guardando"
+              (click)="editarVenta(venta)"
+            >
+              Editar
+            </button>
+
+            <button
+              type="button"
+              class="btn-eliminar"
+              [disabled]="guardando"
+              (click)="eliminarVenta(venta.id)"
+            >
+              Eliminar
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="ventas.length === 0">No hay ventas registradas.</p>
+</div>

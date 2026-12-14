@@ -8,13 +8,16 @@ const AuthRoute = require('./routes/AuthRoute');
 const ClientesRoute = require('./routes/ClientesRoute');
 const VehiculoRoute = require('./routes/VehiculoRoute');
 const verificarToken = require('./middleware/AuthMiddleware');
+const SaleRoute = require('./routes/SaleRoute');
+const ExchangeRoute = require('./routes/ExchangeRoute');
 
 app.use(express.json());
 app.use(cors());
-
 app.options('/api/login', cors());
-
 app.use('/api/', AuthRoute);
+app.use('/api/ventas', SaleRoute);
+app.use('/api/monedas', ExchangeRoute);
+
 app.use('/api/', ClientesRoute);
 app.use('/api/', VehiculoRoute);
 

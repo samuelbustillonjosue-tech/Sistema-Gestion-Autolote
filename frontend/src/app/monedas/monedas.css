@@ -1,0 +1,134 @@
+
+/* CONTENEDOR PRINCIPAL */
+
+.contenedor {
+  padding: 30px;
+  background-color: #f4f6f9;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+h1, h2 {
+  color: #17365d;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+p {
+  color: #666;
+}
+
+/* FORMULARIO */
+
+.formulario-monedas {
+  background-color: white;
+  padding: 25px;
+  border-radius: 10px;
+  margin: 25px 0 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.formulario-monedas form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+}
+
+.campo label {
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #333;
+}
+
+.campo input,
+.campo select {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.campo input:focus,
+.campo select:focus {
+  border-color: #1769aa;
+  outline: none;
+}
+
+/* BOTÓN */
+
+button {
+  background-color: #1769aa;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  background-color: #104d80;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* RESULTADO DE CONVERSIÓN */
+
+.resultado {
+  background-color: white;
+  padding: 25px;
+  border-radius: 10px;
+  border-left: 5px solid #198754;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.resultado p {
+  margin: 12px 0;
+  color: #333;
+}
+
+.resultado h3 {
+  color: #198754;
+  font-size: 24px;
+  margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+  .contenedor {
+    padding: 15px;
+  }
+
+  .campo {
+    min-width: 100%;
+  }
+
+  button {
+    width: 100%;
+  }
+}
+.enlace-ventas {
+  display: inline-block;
+  background-color: #17365d;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-top: 15px;
+}
+
+.enlace-ventas:hover {
+  background-color: #104d80;
+}

@@ -1,0 +1,226 @@
+
+/* CONTENEDOR PRINCIPAL */
+
+.contenedor {
+  padding: 30px;
+  background-color: #f4f6f9;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+h1, h2 {
+  color: #17365d;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+p {
+  color: #666;
+}
+
+/* FORMULARIO DE VENTAS */
+
+.formulario-ventas {
+  background-color: white;
+  padding: 25px;
+  border-radius: 10px;
+  margin: 25px 0 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.formulario-ventas form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+}
+
+.campo label {
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #333;
+}
+
+.campo input {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.campo input:focus {
+  border-color: #1769aa;
+  outline: none;
+}
+
+/* BOTONES */
+
+button {
+  background-color: #1769aa;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 15px 0;
+  font-size: 14px;
+}
+
+button:hover {
+  background-color: #104d80;
+}
+
+.formulario-ventas button {
+  background-color: #198754;
+}
+
+.formulario-ventas button:hover {
+  background-color: #146c43;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* TABLA DE VENTAS */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+th {
+  background-color: #17365d;
+  color: white;
+  padding: 15px;
+  text-align: left;
+}
+
+td {
+  padding: 15px;
+  border-bottom: 1px solid #ddd;
+}
+
+tbody tr:hover {
+  background-color: #eef4fa;
+}
+
+@media (max-width: 700px) {
+  .contenedor {
+    padding: 15px;
+    overflow-x: auto;
+  }
+
+  .campo {
+    min-width: 100%;
+  }
+}
+.enlace-monedas {
+  display: inline-block;
+  background-color: #17365d;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-top: 15px;
+}
+
+.enlace-monedas:hover {
+  background-color: #104d80;
+}
+
+/* Botón Guardar */
+.btn-guardar {
+  background-color: #198754;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-guardar:hover {
+  background-color: #146c43;
+}
+
+/* Botón Cancelar */
+.btn-cancelar {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.btn-cancelar:hover {
+  background-color: #565e64;
+}
+
+/* Contenedor de los botones de la tabla */
+.acciones-venta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Botón Editar */
+.btn-editar {
+  background-color: #0d6efd;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-editar:hover {
+  background-color: #0a58ca;
+}
+
+/* Botón Eliminar */
+.btn-eliminar {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-eliminar:hover {
+  background-color: #bb2d3b;
+}
+
+/* Evitar botones amontonados */
+.acciones-venta button {
+  min-width: 85px;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+/* Deshabilitados */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
