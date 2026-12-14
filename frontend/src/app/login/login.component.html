@@ -1,0 +1,24 @@
+<div class="login-container">
+    <h1>Iniciar sesion</h1>
+
+    <form (ngSubmit)="onSubmit()">
+        <label>Correo electronico</label>
+        <input 
+        type="email"
+        placeholder="Ingresa tu correo"
+        name="correo"
+        [(ngModel)]="correo"
+        required>
+        <label>Contrasña</label>
+        <input
+        type="password"
+        placeholder="Ingresa tu contrasña"
+        name="contrasena"
+        [(ngModel)]="contrasena"
+        required>
+
+        <button type="submit">Ingresar</button>
+    </form>
+    <p>{{ mensaje }}</p>
+    <p>¿No tienes cuenta? Registrate</p>
+</div>

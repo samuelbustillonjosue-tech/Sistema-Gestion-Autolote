@@ -1,0 +1,15 @@
+# Variables de entorno y contraseñas
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Dependencias
+**/node_modules/
+
+# Archivos generados
+**/dist/
+**/.angular/
+
+# Archivos temporales
+*.log

@@ -1,0 +1,140 @@
+.vehiculos-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: Arial, sans-serif;
+}
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+}
+
+button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primario { background-color: #2563eb; color: white; }
+.btn-secundario { background-color: #e5e7eb; color: #111; }
+.btn-peligro { background-color: #dc2626; color: white; }
+
+.mensaje {
+    padding: 10px;
+    border-radius: 5px;
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.mensaje.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.formulario {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px 20px;
+}
+
+.preview {
+    margin-top: 15px;
+    max-height: 160px;
+    border-radius: 5px;
+}
+
+.acciones {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
+.filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    align-items: end;
+    margin: 20px 0;
+}
+
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.tarjeta {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.tarjeta img, .sin-imagen {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+.sin-imagen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f3f4f6;
+    color: #6b7280;
+}
+
+.info {
+    padding: 15px;
+}
+
+.info h3 { margin: 0 0 5px; }
+.info p { margin: 4px 0; }
+.precio { font-weight: bold; }
+
+.estado {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.estado.disponible { background-color: #dcfce7; color: #166534; }
+.estado.reservado { background-color: #fef9c3; color: #854d0e; }
+.estado.vendido { background-color: #e5e7eb; color: #374151; }
+
+.vacio {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #6b7280;
+}

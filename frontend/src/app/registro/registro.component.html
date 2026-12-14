@@ -1,0 +1,20 @@
+<h2>Registro de Usuario</h2>
+
+<form (ngSubmit)="registrar()">
+
+    <label>Nombre:</label>
+    <input type="text" name="Nombre" [(ngModel)]="Nombre" required>
+
+    <label>Apellido:</label>
+    <input type="text" name="Apellido" [(ngModel)]="Apellido" required>
+
+    <label>Correo:</label>
+    <input type="email" name="Correo" [(ngModel)]="Correo" required>
+
+    <label>Contraseña:</label>
+    <input type="password" name="Contrasena" [(ngModel)]="Contrasena" required>
+
+    <button type="submit">Registrarse</button>
+</form>
+
+<p>{{ Mensaje }}</p>
