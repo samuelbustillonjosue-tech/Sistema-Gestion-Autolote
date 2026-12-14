@@ -7,12 +7,19 @@ require('dotenv').config();
 const router = express.Router();
 
 router.post('/login', async (req, res) => {
-    const { Correo, Contrasena } = req.body;
+    const { Correo, Contrasena } = req.body || {};
+    if (typeof Correo !== 'string' || !Correo.trim() ||
+        typeof Contrasena !== 'string' || !Contrasena.trim()) {
+        return res.status(400).json({
+            status: 400,
+            message: 'Correo y contraseña son obligatorios', data: null
+        });
+    }
 
     try{
-        const [resultados] = await pool.promise().query('SELECT * FROM Usuarios WHERE Correo = ?', [Correo]);
+        const [resultados] = await pool.promise().query('SELECT * FROM Usuarios WHERE Correo = ?', [Correo.trim()]);
         if (resultados.length === 0) {
-             return res.status(404).json({
+            return res.status(404).json({
                 status: 404,
                 message: 'Usuario no encontrado', data: null
             });
@@ -49,19 +56,38 @@ router.post('/login', async (req, res) => {
 });
 
 router.post('/usuarios', async(req, res) =>{
-    const { Nombre, Apellido, Correo, Contrasena, Rol } = req.body;
+    const { Nombre, Apellido, Correo, Contrasena } = req.body || {};
+    const campos = [Nombre, Apellido, Correo, Contrasena];
+    if (campos.some(campo => typeof campo !== 'string' || !campo.trim())) {
+        return res.status(400).json({
+            status: 400,
+            message: 'Nombre, apellido, correo y contraseña son obligatorios', data: null
+        });
+    }
+
+    const nombre = Nombre.trim();
+    const apellido = Apellido.trim();
+    const correo = Correo.trim();
+    const rol = 'usuario';
+
     try {
         const contrasenaEncriptada = await bcrypt.hash(Contrasena, 10);
 
-        const [resultados] = await pool.promise().query('INSERT INTO Usuarios(Nombre, Apellido, Correo,Contrasena,Rol) VALUES (?,?,?,?,?)',[Nombre, Apellido, Correo, contrasenaEncriptada,Rol]);
+        const [resultados] = await pool.promise().query('INSERT INTO Usuarios(Nombre, Apellido, Correo,Contrasena,Rol) VALUES (?,?,?,?,?)',[nombre, apellido, correo, contrasenaEncriptada, rol]);
 
         return res.status(201).json({
             status:201,
             message: 'Usuario registrado correctamente', data: {
-                id: resultados.insertId,Nombre,Apellido,Correo,Rol
+                id: resultados.insertId, Nombre: nombre, Apellido: apellido, Correo: correo, Rol: rol
             }
         });
     } catch (error){
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                status: 409,
+                message: 'El correo electronico ya esta registrado', data: null
+            });
+        }
         console.error(error);
         return res.status(500).json({
             status:500,
