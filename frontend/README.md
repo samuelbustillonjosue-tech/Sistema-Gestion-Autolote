@@ -1,63 +1,69 @@
-# Frontend
+# Sistema de gestión de autolote
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+## Requisitos
 
-## Development server
+- Node.js y npm.
+- MySQL Server.
 
-To start a local development server, run:
+## Preparar la base de datos
 
-```bash
-ng serve
+1. Crea una base de datos llamada `autolotedb` en MySQL.
+2. Importa el archivo `autolotedb.sql` de la carpeta raíz del repositorio en esa base de datos. Puedes hacerlo con MySQL Workbench o con el cliente de MySQL.
+3. Ten a mano el usuario y la contraseña de MySQL para configurar el backend.
+
+## Instalar y ejecutar el backend
+
+Abre una terminal en la carpeta raíz del repositorio e instala las dependencias:
+
+```powershell
+cd backend
+npm install
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Crea un archivo `backend/.env` con los datos de conexión a MySQL y una clave secreta para firmar los tokens:
 
-## Client management
-
-After signing in, the app opens `/menu`. The menu links to `/clientes`, where authenticated users can create, edit, list, and delete clients, review each client's consultation and test-drive history, and register new consultations or test-drive requests. Vehicle and sales options are placeholders. The backend must be running; consultation and test-drive forms use the vehicle ID from the database.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```dotenv
+DB_HOST=localhost
+DB_USER=tu_usuario_mysql
+DB_PASSWORD=tu_contrasena_mysql
+DB_NAME=autolotedb
+SECRET_KEY=una_clave_secreta_larga_y_aleatoria
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Inicia el servidor desde la carpeta `backend`:
 
-```bash
-ng generate --help
+```powershell
+node app.js
 ```
 
-## Building
+El backend escucha en `http://localhost:3000`. Mantén esta terminal abierta mientras uses la aplicación.
 
-To build the project run:
+## Instalar y ejecutar el frontend
 
-```bash
-ng build
+Abre otra terminal en la carpeta raíz del repositorio e instala las dependencias:
+
+```powershell
+cd frontend
+npm install
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Inicia el servidor de desarrollo:
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```powershell
+npm start
 ```
 
-## Running end-to-end tests
+Abre `http://localhost:4200` en el navegador. El frontend se conecta al backend en `http://localhost:3000/api`; ambos servidores deben estar en ejecución.
 
-For end-to-end (e2e) testing, run:
+## Funcionalidad
 
-```bash
-ng e2e
+Después de iniciar sesión, la aplicación abre `/menu`. Desde allí se puede acceder a `/clientes` para crear, editar, listar y eliminar clientes, consultar el historial de consultas y pruebas de manejo, y registrar consultas y solicitudes de pruebas de manejo. Para estas últimas operaciones, utiliza un ID de vehículo existente en la base de datos. Las opciones de vehículos y ventas son marcadores de posición.
+
+## Compilar y probar
+
+Desde la carpeta `frontend`:
+
+```powershell
+npm run build
+npm test
 ```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

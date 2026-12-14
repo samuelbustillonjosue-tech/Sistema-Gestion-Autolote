@@ -20,7 +20,6 @@ export class LoginComponent {
   ) {}
 
   onSubmit() {
-    console.log('SE EJECUTO INICIAR SESION');
     const credentials = {
       Correo: this.correo,
       Contrasena: this.contrasena

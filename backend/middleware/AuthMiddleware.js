@@ -4,7 +4,6 @@
     function verificarToken(req, res, next) {
 
     const authHeader = req.headers['authorization'];
-    console.log('Authorization recibido:', authHeader);
     if(!authHeader){
         return res.status(401).json({
             status: 401,
